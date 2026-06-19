@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 
 class FrontendStoreController extends Controller
 {
@@ -24,15 +25,14 @@ class FrontendStoreController extends Controller
 
         $this->updateVisitCount($store, $request);
 
-        // Custom views for specific stores
-        $customStores = [
-            'chappan', 'boxpark', 'snops', 'gourmesserie', 
-            'anytimefitness', 'delhibuses', 'shivam', 'anytimefitnesstrial',
-            'teapost'
-        ];
+        // Automatically use a store-specific Blade view when one exists.
+        // Slugs are restricted here before being used to build a view name.
+        if (preg_match('/^[A-Za-z0-9_-]+$/', $slug)) {
+            $customView = "online_stores.{$slug}.index";
 
-        if (in_array($slug, $customStores)) {
-            return view("online_stores.{$slug}.index", ['page' => $store]);
+            if (View::exists($customView)) {
+                return view($customView, ['page' => $store]);
+            }
         }
 
         // Fallback for generic stores
